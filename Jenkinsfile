@@ -1,44 +1,23 @@
 pipeline {
     agent any
+
     triggers {
         cron('H/2 * * * 1-5')
     }
-    tools {
-        maven 'Maven3'
-        jdk 'java8'
-      
-    }
     stages {
-      stage('Checkout') {
-                steps {
-                                checkout scm                           
-                }
-                    }
-        stage ('Initialize') {
+        stage('Checkout') {
             steps {
-                sh '''
-                    echo "PATH = ${PATH}"
-                    echo "M2_HOME = ${M2_HOME}"
-                '''
+                checkout scm
             }
         }
 
-        stage ('Build') {
+        stage('Build') {
             steps {
-                sh 'mvn -Dmaven.test.failure.ignore=true install' 
+                sh '''
+                    docker build -f Dockerfile -t ekart .
+                '''
             }
-            post {
-                success {
-                    junit 'target/surefire-reports/**/*.xml' 
-                }
-            }  
-        }
-        
-        stage ('Deploy'){
-          steps{
-            sh  'echo "deploying into qa server"'
-            }
+            
         }
     }
-  
 }
